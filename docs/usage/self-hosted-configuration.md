@@ -24,6 +24,82 @@ Please also see [Self-Hosted Experimental Options](./self-hosted-experimental.md
 !!! note
   Config options with `type=string` are always non-mergeable, so `mergeable=false`.
 
+## `aiChangelogSummary`
+
+If `true`, Renovate asks the configured AI provider for a short summary of the release notes, and adds the summary to the top of the "Release Notes" section of the pull request body.
+You need to configure an AI provider with [`aiProviderType`](#aiprovidertype) and the other `aiProvider*` options first.
+
+```json {configType=global ignoreConfigWarnings=true}
+{
+  "aiProviderType": "anthropic",
+  "aiProviderApiKey": "sk-ant-...",
+  "aiProviderModel": "claude-haiku-5-5",
+  "aiChangelogSummary": true
+}
+```
+
+Things to know:
+
+- The release notes of the update are sent to the AI provider. Only enable this if you are fine with that, for example because you use a locally hosted model
+- The summary is labelled as AI-generated in the pull request, because it may be inaccurate
+- Summaries are cached for 30 days, so the same release notes are summarized once and the pull request body stays stable between runs. If the cache is lost, Renovate asks again, and the summary may be worded differently
+- If the AI provider is not configured, or the request fails or times out, Renovate creates the pull request without a summary
+
+## `aiProviderApiKey`
+
+The API key used to authenticate with the AI provider configured via `aiProviderType`.
+
+The key is required for `anthropic` and `openai`.
+It is not required for most locally hosted OpenAI-compatible servers, such as [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp).
+
+## `aiProviderBaseUrl`
+
+The base URL of the AI provider's API.
+
+The base URL is required for `aiProviderType=openai-compatible`.
+It is optional for `anthropic` and `openai`, where you can use it to send requests through a proxy.
+
+For example, to use a locally hosted [Ollama](https://ollama.com) server:
+
+```json {configType=global ignoreConfigWarnings=true}
+{
+  "aiProviderType": "openai-compatible",
+  "aiProviderBaseUrl": "http://localhost:11434/v1",
+  "aiProviderModel": "llama3.1"
+}
+```
+
+Or a locally hosted [llama.cpp](https://github.com/ggml-org/llama.cpp) server, which defaults to port `8080`:
+
+```json {configType=global ignoreConfigWarnings=true}
+{
+  "aiProviderType": "openai-compatible",
+  "aiProviderBaseUrl": "http://localhost:8080/v1",
+  "aiProviderModel": "llama3.1"
+}
+```
+
+## `aiProviderModel`
+
+The name of the model to request from the configured AI provider, for example `"llama3.1"` or `"claude-haiku-5-5"`.
+This option is required when `aiProviderType` is set.
+
+## `aiProviderType`
+
+The type of AI provider to use for internal, experimental AI-based features, like [`aiChangelogSummary`](#aichangelogsummary).
+
+Renovate supports these values:
+
+| Value               | Provider                                                                                                                                                                                                 | Required options                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `anthropic`         | The [Anthropic API](https://docs.anthropic.com/)                                                                                                                                                         | `aiProviderApiKey`, `aiProviderModel`  |
+| `openai`            | The [OpenAI API](https://platform.openai.com/docs/api-reference/chat)                                                                                                                                    | `aiProviderApiKey`, `aiProviderModel`  |
+| `openai-compatible` | Any [OpenAI-compatible API](https://platform.openai.com/docs/api-reference/chat), for example a locally hosted [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp) server | `aiProviderBaseUrl`, `aiProviderModel` |
+
+If an option which the provider requires is missing, Renovate logs a warning and does not use AI.
+
+Leave this option unset to disable AI-based features.
+
 ## `allowCustomCrateGitRegistries`
 
 ## `allowPlugins`

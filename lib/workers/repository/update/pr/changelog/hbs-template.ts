@@ -1,5 +1,11 @@
 export default `### Release Notes
 
+{{#if releaseNotesAiSummary}}
+
+{{{releaseNotesAiSummary}}}
+
+{{/if}}
+
 {{#each upgrades as |upgrade|}}
 
 {{#if upgrade.hasReleaseNotes}}

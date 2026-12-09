@@ -228,6 +228,11 @@ export interface GlobalOnlyConfigLegacy {
  * Should only contain config options where globalOnly=true.
  */
 export interface RepoGlobalConfig extends GlobalInheritableConfig {
+  aiChangelogSummary?: boolean;
+  aiProviderApiKey?: string;
+  aiProviderBaseUrl?: string;
+  aiProviderModel?: string;
+  aiProviderType?: AiProviderType;
   allowedCommands?: string[];
   allowCustomCrateGitRegistries?: boolean;
   allowPlugins?: boolean;
@@ -567,6 +572,8 @@ export const UpdateTypesOptions = [
 export type UpdateTypeOptions = (typeof UpdateTypesOptions)[number];
 
 export type FetchChangeLogsOptions = 'off' | 'branch' | 'pr';
+
+export type AiProviderType = 'anthropic' | 'openai' | 'openai-compatible';
 
 export type MatchStringsStrategy = 'any' | 'recursive' | 'combination';
 

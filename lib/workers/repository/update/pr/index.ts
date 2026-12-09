@@ -41,6 +41,7 @@ import type {
 } from '../../../types.ts';
 import { embedChangelogs } from '../../changelog/index.ts';
 import { resolveBranchStatus } from '../branch/status-checks.ts';
+import { addAiChangelogSummary } from './body/ai-summary.ts';
 import { getPrBody } from './body/index.ts';
 import {
   getChangedLabels,
@@ -380,6 +381,8 @@ export async function ensurePr(
       }
     }
   }
+
+  await addAiChangelogSummary(config);
 
   const prBody = getPrBody(
     config,
