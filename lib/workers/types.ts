@@ -114,6 +114,8 @@ export interface BranchUpgradeConfig
   logJSON?: ChangeLogResult | null;
 
   hasReleaseNotes?: boolean;
+  /** AI-generated release notes summary, rendered as markdown for the PR body */
+  releaseNotesAiSummary?: string;
   homepage?: string;
 
   changelogContent?: string;

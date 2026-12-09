@@ -112,20 +112,30 @@ const options: Readonly<RenovateOptions>[] = [
     advancedUse: true,
   },
   {
+    name: 'aiChangelogSummary',
+    description:
+      'If `true`, Renovate asks the configured AI provider (see `aiProviderType`) for a short summary of the release notes, and adds it to the top of the "Release Notes" section of the pull request body. The release notes are sent to the AI provider. Summaries are cached, and nothing happens if no AI provider is configured or the request fails.',
+    stage: 'global',
+    type: 'boolean',
+    default: false,
+    globalOnly: true,
+    experimental: true,
+  },
+  {
     name: 'aiProviderType',
     description:
-      'The type of AI provider to use for internal, experimental AI-based features. Currently only `"openai-compatible"` is supported, which works with any [OpenAI-compatible API](https://platform.openai.com/docs/api-reference/chat), for example a locally hosted [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Leave unset to disable AI-based features.',
+      'The type of AI provider to use for internal, experimental AI-based features. Supported values are `"anthropic"` and `"openai"` for the hosted APIs, and `"openai-compatible"` for any [OpenAI-compatible API](https://platform.openai.com/docs/api-reference/chat), for example a locally hosted [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Leave unset to disable AI-based features.',
     stage: 'global',
     type: 'string',
     default: null,
     globalOnly: true,
-    allowedValues: ['openai-compatible'],
+    allowedValues: ['anthropic', 'openai', 'openai-compatible'],
     experimental: true,
   },
   {
     name: 'aiProviderBaseUrl',
     description:
-      'The base URL of the AI provider API. For example use `"http://localhost:11434/v1"` to connect to a local [Ollama](https://ollama.com) server, or `"http://localhost:8080/v1"` for a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Only used when `aiProviderType` is set.',
+      'The base URL of the AI provider API. Required for `aiProviderType=openai-compatible`, for example `"http://localhost:11434/v1"` for a local [Ollama](https://ollama.com) server, or `"http://localhost:8080/v1"` for a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Optional for `anthropic` and `openai`, where it can point to a proxy.',
     stage: 'global',
     type: 'string',
     default: null,
@@ -135,7 +145,7 @@ const options: Readonly<RenovateOptions>[] = [
   {
     name: 'aiProviderModel',
     description:
-      'The name of the model to request from the configured AI provider, for example `"llama3.1"`. Only used when `aiProviderType` is set.',
+      'The name of the model to request from the configured AI provider, for example `"llama3.1"` or `"claude-haiku-5-5"`. Required when `aiProviderType` is set.',
     stage: 'global',
     type: 'string',
     default: null,
@@ -145,7 +155,7 @@ const options: Readonly<RenovateOptions>[] = [
   {
     name: 'aiProviderApiKey',
     description:
-      'The API key used to authenticate with the AI provider. Not required for most locally hosted servers such as Ollama or llama.cpp. Only used when `aiProviderType` is set.',
+      'The API key used to authenticate with the AI provider. Required for `anthropic` and `openai`. Not required for most locally hosted servers such as Ollama or llama.cpp.',
     stage: 'global',
     type: 'string',
     default: null,

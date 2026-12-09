@@ -11,59 +11,89 @@ describe('util/ai/index', () => {
     expect(getAiLanguageModel()).toBeNull();
   });
 
-  it('returns null and warns when aiProviderBaseUrl is missing', () => {
-    GlobalConfig.set({
-      aiProviderType: 'openai-compatible',
-      aiProviderModel: 'llama3.1',
-    });
+  describe('openai-compatible', () => {
+    it.each`
+      option                 | config
+      ${'aiProviderBaseUrl'} | ${{ aiProviderModel: 'llama3.1' }}
+      ${'aiProviderModel'}   | ${{ aiProviderBaseUrl: 'http://localhost:11434/v1' }}
+    `(
+      'returns null and warns when $option is missing',
+      ({ option, config }) => {
+        GlobalConfig.set({ aiProviderType: 'openai-compatible', ...config });
 
-    expect(getAiLanguageModel()).toBeNull();
-    expect(logger.logger.warn).toHaveBeenCalledWith(
-      { aiProviderType: 'openai-compatible' },
-      'aiProviderBaseUrl and aiProviderModel must both be set when aiProviderType is set, skipping AI provider setup',
+        expect(getAiLanguageModel()).toBeNull();
+        expect(logger.logger.warn).toHaveBeenCalledWith(
+          { aiProviderType: 'openai-compatible', missing: [option] },
+          'Required AI provider options are missing, skipping AI provider setup',
+        );
+      },
     );
-  });
 
-  it('returns null and warns when aiProviderModel is missing', () => {
-    GlobalConfig.set({
-      aiProviderType: 'openai-compatible',
-      aiProviderBaseUrl: 'http://localhost:11434/v1',
+    it('returns a language model for a local Ollama server', () => {
+      GlobalConfig.set({
+        aiProviderType: 'openai-compatible',
+        aiProviderBaseUrl: 'http://localhost:11434/v1',
+        aiProviderModel: 'llama3.1',
+      });
+
+      expect(getAiLanguageModel()).toMatchObject({
+        modelId: 'llama3.1',
+        provider: 'renovate.chat',
+      });
     });
 
-    expect(getAiLanguageModel()).toBeNull();
-    expect(logger.logger.warn).toHaveBeenCalledWith(
-      { aiProviderType: 'openai-compatible' },
-      'aiProviderBaseUrl and aiProviderModel must both be set when aiProviderType is set, skipping AI provider setup',
+    it('supports an optional aiProviderApiKey', () => {
+      GlobalConfig.set({
+        aiProviderType: 'openai-compatible',
+        aiProviderBaseUrl: 'http://localhost:8080/v1',
+        aiProviderModel: 'llama3.1',
+        aiProviderApiKey: 'sk-some-key',
+      });
+
+      expect(getAiLanguageModel()).toMatchObject({ modelId: 'llama3.1' });
+    });
+  });
+
+  describe.each(['anthropic', 'openai'] as const)('%s', (aiProviderType) => {
+    it.each`
+      option                | config
+      ${'aiProviderApiKey'} | ${{ aiProviderModel: 'some-model' }}
+      ${'aiProviderModel'}  | ${{ aiProviderApiKey: 'some-key' }}
+    `(
+      'returns null and warns when $option is missing',
+      ({ option, config }) => {
+        GlobalConfig.set({ aiProviderType, ...config });
+
+        expect(getAiLanguageModel()).toBeNull();
+        expect(logger.logger.warn).toHaveBeenCalledWith(
+          { aiProviderType, missing: [option] },
+          'Required AI provider options are missing, skipping AI provider setup',
+        );
+      },
     );
-  });
 
-  it('returns an openai-compatible language model for a local Ollama server', () => {
-    GlobalConfig.set({
-      aiProviderType: 'openai-compatible',
-      aiProviderBaseUrl: 'http://localhost:11434/v1',
-      aiProviderModel: 'llama3.1',
+    it('returns a language model', () => {
+      GlobalConfig.set({
+        aiProviderType,
+        aiProviderApiKey: 'some-key',
+        aiProviderModel: 'some-model',
+      });
+
+      expect(getAiLanguageModel()).toMatchObject({
+        modelId: 'some-model',
+        provider: expect.stringContaining(aiProviderType),
+      });
     });
 
-    const model = getAiLanguageModel();
+    it('supports a custom aiProviderBaseUrl', () => {
+      GlobalConfig.set({
+        aiProviderType,
+        aiProviderApiKey: 'some-key',
+        aiProviderBaseUrl: 'https://proxy.example.com/v1',
+        aiProviderModel: 'some-model',
+      });
 
-    expect(model).not.toBeNull();
-    expect(model).toMatchObject({
-      modelId: 'llama3.1',
-      provider: 'renovate.chat',
+      expect(getAiLanguageModel()).toMatchObject({ modelId: 'some-model' });
     });
-  });
-
-  it('supports an optional aiProviderApiKey', () => {
-    GlobalConfig.set({
-      aiProviderType: 'openai-compatible',
-      aiProviderBaseUrl: 'http://localhost:8080/v1',
-      aiProviderModel: 'llama3.1',
-      aiProviderApiKey: 'sk-some-key',
-    });
-
-    const model = getAiLanguageModel();
-
-    expect(model).not.toBeNull();
-    expect(model).toMatchObject({ modelId: 'llama3.1' });
   });
 });

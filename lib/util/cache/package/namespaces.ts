@@ -7,6 +7,7 @@
 
 export const packageCacheNamespaces = [
   '_test-namespace',
+  'ai-changelog-summary',
   'changelog-bitbucket-notes@v2',
   'changelog-bitbucket-release',
   'changelog-bitbucket-server-notes@v2',

@@ -150,6 +150,8 @@
     "pnpm": "^11.0.0"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.110",
+    "@ai-sdk/openai": "4.0.125",
     "@ai-sdk/openai-compatible": "3.0.96",
     "@aws-sdk/client-codecommit": "3.1117.0",
     "@aws-sdk/client-ec2": "3.1117.0",
